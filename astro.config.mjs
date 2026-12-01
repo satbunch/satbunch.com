@@ -68,7 +68,10 @@ export default defineConfig({
   },
 
   integrations: [
-    sitemap(),
+    sitemap({
+      // 検索避けするページはサイトマップにも載せない
+      filter: (page) => !page.includes('/privacy'),
+    }),
     expressiveCode({
       themes: siteConfig.themes.include,
       useDarkModeMediaQuery: false,

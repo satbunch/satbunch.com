@@ -13,9 +13,11 @@ interface Props {
   description?: string
   tags?: string[]
   author?: string
+  /** true のとき検索エンジンとサイト内検索の対象から外す */
+  noindex?: boolean
 }
 
-const { title, description, tags, author } = Astro.props
+const { title, description, tags, author, noindex = false } = Astro.props
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href.replace(/\/$/, '') // Remove trailing slash for consistency
 const pageType = Astro.url.pathname.startsWith('/posts') ? 'article' : 'website'
 const pageTitle = title ? `${title} - ${siteConfig.title}` : siteConfig.title
@@ -134,6 +136,7 @@ let generatedCss: string = cssLines.join('\n')
     <meta name="twitter:description" content={pageDescription} />
     {pageImage && <meta name="twitter:image" content={pageImage} />}
     <meta name="keywords" content={pageKeywords} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={pageUrl} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
@@ -149,7 +152,10 @@ let generatedCss: string = cssLines.join('\n')
     {themeMode === 'light-dark-auto' && <LightDarkAutoThemeLoader />}
     {themeMode === 'select' && <SelectThemeLoader />}
   </head>
-  <body class="w-full h-full m-0 bg-background text-foreground">
+  <body
+    class="w-full h-full m-0 bg-background text-foreground"
+    data-pagefind-ignore={noindex ? '' : undefined}
+  >
     <div
       class="flex flex-col max-w-3xl min-h-screen border-accent/10 m-auto p-3 sm:py-5 sm:px-6 md:py-10"
     >
